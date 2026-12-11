@@ -9,7 +9,9 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "db:types": "supabase gen types typescript --linked > lib/db/types.ts",
+    "seed:users": "tsx --env-file=.env.local scripts/seed-users.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.137",
