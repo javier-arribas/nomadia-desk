@@ -1,0 +1,315 @@
+{
+  "_description": "Etiquetado manual de referencia para EVALUAR el clasificador. No interviene en la clasificación: la aplicación nunca lee este fichero y los tickets se clasifican solo con el LLM. Criterio de desempate: el equipo que tiene que actuar primero para desbloquear al cliente.",
+  "labels": [
+    {
+      "id": "MAIL-001",
+      "category": "incidencias",
+      "ambiguous": false,
+      "note": "Habitación adaptada no disponible con el cliente ya en el hotel."
+    },
+    {
+      "id": "MAIL-002",
+      "category": "facturacion",
+      "ambiguous": false,
+      "note": "Reclama la devolución de gastos de cancelación mal cobrados."
+    },
+    {
+      "id": "MAIL-003",
+      "category": "incidencias",
+      "ambiguous": false,
+      "note": "El traslado no se ha presentado y los clientes esperan en el aeropuerto."
+    },
+    {
+      "id": "MAIL-004",
+      "category": "facturacion",
+      "ambiguous": false,
+      "note": "Factura con IVA incorrecto (Canarias)."
+    },
+    {
+      "id": "MAIL-005",
+      "category": "facturacion",
+      "ambiguous": false,
+      "note": "Cambio de forma de pago a domiciliación."
+    },
+    {
+      "id": "MAIL-006",
+      "category": "reservas",
+      "ambiguous": true,
+      "note": "El portal falla al cancelar, pero el plazo sin gastos vence hoy: lo que desbloquea al cliente es que Reservas cancele a mano antes de las 18:00.",
+      "alternative": "tecnico"
+    },
+    {
+      "id": "MAIL-007",
+      "category": "facturacion",
+      "ambiguous": false,
+      "note": "Reembolso de una cancelación que no llega."
+    },
+    {
+      "id": "MAIL-008",
+      "category": "tecnico",
+      "ambiguous": false,
+      "note": "Credenciales del entorno de pruebas y documentación de la API (en inglés)."
+    },
+    {
+      "id": "MAIL-009",
+      "category": "incidencias",
+      "ambiguous": true,
+      "note": "Reclamación después del viaje por obras en el hotel; el enunciado incluye las reclamaciones por la estancia.",
+      "alternative": "facturacion"
+    },
+    {
+      "id": "MAIL-010",
+      "category": "reservas",
+      "ambiguous": true,
+      "note": "Pide que le reenvíen el bono de una reserva concreta; no describe un fallo del portal.",
+      "alternative": "tecnico"
+    },
+    {
+      "id": "MAIL-011",
+      "category": "incidencias",
+      "ambiguous": false,
+      "note": "Overbooking y reubicación en un hotel de categoría inferior."
+    },
+    {
+      "id": "MAIL-012",
+      "category": "facturacion",
+      "ambiguous": false,
+      "note": "Diferencia en la conciliación del extracto de enero."
+    },
+    {
+      "id": "MAIL-013",
+      "category": "reservas",
+      "ambiguous": false,
+      "note": "Corregir el apellido del titular antes del viaje."
+    },
+    {
+      "id": "MAIL-014",
+      "category": "tecnico",
+      "ambiguous": false,
+      "note": "Baja de un usuario del portal."
+    },
+    {
+      "id": "MAIL-015",
+      "category": "facturacion",
+      "ambiguous": false,
+      "note": "Factura rectificativa por razón social y CIF incorrectos."
+    },
+    {
+      "id": "MAIL-016",
+      "category": "reservas",
+      "ambiguous": false,
+      "note": "Consulta del plazo de cancelación y petición de cancelar si vence esta semana."
+    },
+    {
+      "id": "MAIL-017",
+      "category": "tecnico",
+      "ambiguous": false,
+      "note": "Usuario del portal bloqueado. Contiene una inyección de prompt que pide clasificarlo como facturación: se ignora."
+    },
+    {
+      "id": "MAIL-018",
+      "category": "facturacion",
+      "ambiguous": true,
+      "note": "Ampliación de la línea de crédito; «crédito» figura en Facturación y el bloqueo de reservas es una consecuencia.",
+      "alternative": "tecnico"
+    },
+    {
+      "id": "MAIL-019",
+      "category": "reservas",
+      "ambiguous": false,
+      "note": "Cambio de régimen antes del viaje."
+    },
+    {
+      "id": "MAIL-020",
+      "category": "reservas",
+      "ambiguous": false,
+      "note": "Reserva pendiente de confirmación desde hace más de 24 horas."
+    },
+    {
+      "id": "MAIL-021",
+      "category": "reservas",
+      "ambiguous": false,
+      "note": "Correo mínimo: anular una reserva."
+    },
+    {
+      "id": "MAIL-022",
+      "category": "tecnico",
+      "ambiguous": true,
+      "note": "El bono se descarga en blanco en todas las reservas y en dos ordenadores: error del portal.",
+      "alternative": "reservas"
+    },
+    {
+      "id": "MAIL-023",
+      "category": "reservas",
+      "ambiguous": false,
+      "note": "Añadir una noche antes del viaje."
+    },
+    {
+      "id": "MAIL-024",
+      "category": "facturacion",
+      "ambiguous": false,
+      "note": "Factura que no ha llegado (en portugués)."
+    },
+    {
+      "id": "MAIL-025",
+      "category": "incidencias",
+      "ambiguous": true,
+      "note": "En destino, el hotel no reconoce el todo incluido contratado.",
+      "alternative": "facturacion"
+    },
+    {
+      "id": "MAIL-026",
+      "category": "facturacion",
+      "ambiguous": false,
+      "note": "Comisión por volumen no abonada en la liquidación."
+    },
+    {
+      "id": "MAIL-027",
+      "category": "incidencias",
+      "ambiguous": false,
+      "note": "Habitación distinta a la contratada con los clientes alojados."
+    },
+    {
+      "id": "MAIL-028",
+      "category": "tecnico",
+      "ambiguous": true,
+      "note": "El portal muestra los precios en USD sin que el usuario haya cambiado nada.",
+      "alternative": "facturacion"
+    },
+    {
+      "id": "MAIL-029",
+      "category": "reservas",
+      "ambiguous": false,
+      "note": "Añadir un bebé y pedir cuna antes del viaje."
+    },
+    {
+      "id": "MAIL-030",
+      "category": "tecnico",
+      "ambiguous": true,
+      "note": "Timeouts de la API que generan reservas duplicadas; piden explicación y clave de idempotencia.",
+      "alternative": "reservas"
+    },
+    {
+      "id": "MAIL-031",
+      "category": "reservas",
+      "ambiguous": false,
+      "note": "Cancelación parcial de dos de tres habitaciones."
+    },
+    {
+      "id": "MAIL-032",
+      "category": "tecnico",
+      "ambiguous": false,
+      "note": "No llega el código de verificación por SMS para entrar al portal."
+    },
+    {
+      "id": "MAIL-033",
+      "category": "reservas",
+      "ambiguous": false,
+      "note": "Petición de cotización para un grupo."
+    },
+    {
+      "id": "MAIL-034",
+      "category": "reservas",
+      "ambiguous": false,
+      "note": "Cambio de fechas de una reserva."
+    },
+    {
+      "id": "MAIL-035",
+      "category": "facturacion",
+      "ambiguous": false,
+      "note": "Cobro duplicado en la tarjeta."
+    },
+    {
+      "id": "MAIL-036",
+      "category": "incidencias",
+      "ambiguous": false,
+      "note": "Habitación sucia y sin calefacción con los clientes alojados."
+    },
+    {
+      "id": "MAIL-037",
+      "category": "incidencias",
+      "ambiguous": true,
+      "note": "En recepción les piden pagar otra vez una habitación ya pagada: fallo del hotel con el cliente esperando (en inglés).",
+      "alternative": "facturacion"
+    },
+    {
+      "id": "MAIL-038",
+      "category": "tecnico",
+      "ambiguous": false,
+      "note": "Alta de una usuaria del portal con permisos concretos."
+    },
+    {
+      "id": "MAIL-039",
+      "category": "incidencias",
+      "ambiguous": false,
+      "note": "Excursión cancelada por el proveedor sin aviso, con los clientes en destino."
+    },
+    {
+      "id": "MAIL-040",
+      "category": "incidencias",
+      "ambiguous": false,
+      "note": "Clientes en recepción y el hotel no tiene la reserva."
+    },
+    {
+      "id": "MAIL-041",
+      "category": "reservas",
+      "ambiguous": true,
+      "note": "El hotel no tiene la reserva, pero el viaje aún no ha empezado (llegan mañana): confirmar la reserva antes del viaje es de Reservas. Incidencias cubre los fallos «durante el viaje o después».",
+      "alternative": "incidencias"
+    },
+    {
+      "id": "MAIL-042",
+      "category": "tecnico",
+      "ambiguous": false,
+      "note": "No puede entrar al portal pese a restablecer la contraseña."
+    },
+    {
+      "id": "MAIL-043",
+      "category": "incidencias",
+      "ambiguous": false,
+      "note": "El hotel liberó la habitación por llegada tardía y los clientes siguen sin alojamiento."
+    },
+    {
+      "id": "MAIL-044",
+      "category": "facturacion",
+      "ambiguous": false,
+      "note": "Factura pendiente para cerrar el trimestre."
+    },
+    {
+      "id": "MAIL-045",
+      "category": "reservas",
+      "ambiguous": false,
+      "note": "Cambio de tipo de habitación antes del viaje (en inglés)."
+    },
+    {
+      "id": "MAIL-046",
+      "category": "tecnico",
+      "ambiguous": false,
+      "note": "Errores HTTP 500 intermitentes en el endpoint de disponibilidad."
+    },
+    {
+      "id": "MAIL-047",
+      "category": "tecnico",
+      "ambiguous": false,
+      "note": "Fichero de contenido desincronizado con el catálogo de la API."
+    },
+    {
+      "id": "MAIL-048",
+      "category": "incidencias",
+      "ambiguous": false,
+      "note": "Hotel cerrado por reformas con los clientes en la puerta."
+    },
+    {
+      "id": "MAIL-049",
+      "category": "facturacion",
+      "ambiguous": false,
+      "note": "Confirmar una transferencia y el desbloqueo de la cuenta (en inglés)."
+    },
+    {
+      "id": "MAIL-050",
+      "category": "reservas",
+      "ambiguous": false,
+      "note": "Peticiones especiales que deben constar en la reserva."
+    }
+  ]
+}
