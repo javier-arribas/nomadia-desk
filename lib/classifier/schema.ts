@@ -32,5 +32,9 @@ export const classificationSchema = z.object({
 
 export type Classification = z.infer<typeof classificationSchema>
 
-/** Por debajo de este valor el ticket se considera de baja confianza. */
-export const LOW_CONFIDENCE_THRESHOLD = 0.7
+/**
+ * Por debajo de este valor el ticket se considera de baja confianza y se señala al
+ * administrador. Va ligado a la escala del prompt: 0,80 o menos significa que el
+ * modelo ha visto otra categoría posible y ha tenido que desempatar.
+ */
+export const LOW_CONFIDENCE_THRESHOLD = 0.85
