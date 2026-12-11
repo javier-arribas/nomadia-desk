@@ -1,10 +1,19 @@
+import { redirect } from 'next/navigation'
+import { Suspense } from 'react'
+
+import { homePathFor, requireUser } from '@/lib/auth'
+
+// La portada solo reparte: cada usuario va a su vista según el rol.
 export default function Home() {
   return (
-    <main className="flex flex-1 items-center justify-center p-8">
-      <div className="text-center">
-        <h1 className="text-2xl font-semibold">Nomadia · Mesa de soporte</h1>
-        <p className="mt-2 text-sm opacity-70">En construcción</p>
-      </div>
-    </main>
+    <Suspense fallback={null}>
+      <RedirectByRole />
+    </Suspense>
   )
+}
+
+async function RedirectByRole() {
+  const user = await requireUser()
+  redirect(homePathFor(user.role))
+  return null
 }
