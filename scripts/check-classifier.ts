@@ -7,14 +7,14 @@
  * No escribe nada en la base de datos: solo lee las categorías. Guarda el
  * resultado en eval/results/<versión del prompt>.json para comparar versiones.
  */
-import { createClient } from '@supabase/supabase-js'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import pLimit from 'p-limit'
 
 import { classifyEmail } from '../lib/classifier/classify'
-import { PROMPT_VERSION, type CategoryDefinition } from '../lib/classifier/prompt'
+import { PROMPT_VERSION } from '../lib/classifier/prompt'
 import { CATEGORY_IDS, LOW_CONFIDENCE_THRESHOLD, type CategoryId } from '../lib/classifier/schema'
-import type { Database } from '../lib/db/types'
+import { createAdminClient } from '../lib/db/admin'
+import { loadCategories } from '../lib/tickets'
 
 // En el plan gratuito de Gemini, más concurrencia provoca errores 503/429.
 const CONCURRENCY = 3
@@ -42,31 +42,6 @@ type Outcome = {
   verdict: 'correct' | 'alternative' | 'wrong' | 'failed'
 }
 
-function requireEnv(name: string): string {
-  const value = process.env[name]
-  if (!value) throw new Error(`Falta la variable de entorno ${name} (revisa .env.local)`)
-  return value
-}
-
-async function loadCategories(): Promise<CategoryDefinition[]> {
-  const supabase = createClient<Database>(
-    requireEnv('NEXT_PUBLIC_SUPABASE_URL'),
-    requireEnv('SUPABASE_SERVICE_ROLE_KEY'),
-    { auth: { persistSession: false } },
-  )
-  const { data, error } = await supabase
-    .from('categories')
-    .select('id, name, description')
-    .order('sort_order')
-  if (error) throw error
-  return data.map((category) => {
-    if (!CATEGORY_IDS.includes(category.id as CategoryId)) {
-      throw new Error(`La categoría «${category.id}» de la base de datos no está en CATEGORY_IDS`)
-    }
-    return { ...category, id: category.id as CategoryId }
-  })
-}
-
 function readJson<T>(path: string): T {
   return JSON.parse(readFileSync(path, 'utf8')) as T
 }
@@ -84,7 +59,7 @@ async function main() {
   )
   const selected =
     onlyIds.length > 0 ? emails.filter((email) => onlyIds.includes(email.id)) : emails
-  const categories = await loadCategories()
+  const categories = await loadCategories(createAdminClient())
 
   console.log(
     `Evaluando ${selected.length} correo(s) · prompt ${PROMPT_VERSION} · concurrencia ${CONCURRENCY}\n`,
