@@ -12,7 +12,8 @@
     "format:check": "prettier --check .",
     "db:types": "supabase gen types typescript --linked > lib/db/types.ts",
     "seed:users": "tsx --env-file=.env.local scripts/seed-users.ts",
-    "eval": "tsx --conditions=react-server --env-file=.env.local scripts/check-classifier.ts"
+    "eval": "tsx --conditions=react-server --env-file=.env.local scripts/check-classifier.ts",
+    "import": "tsx --conditions=react-server --env-file=.env.local scripts/import-emails.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.137",
