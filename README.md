@@ -45,6 +45,7 @@ En la pantalla de login hay una lista con estos usuarios: si pulsas uno, se rell
    - Lista con filtros por estado, categoría y responsable.
    - Corrección de categoría: el responsable cambia con ella y se conserva la categoría que propuso el modelo.
    - Reintento de los tickets «Sin clasificar».
+   - En `/admin/aciertos`, cuánto acierta el modelo según las correcciones del administrador.
 
 El detalle de cada ticket (`/tickets/<número>`) muestra:
 
@@ -260,9 +261,18 @@ En `eval/gold.json` están los 10 correos que considero ambiguos, con la alterna
 
 ## Qué he dejado fuera y qué haría con más tiempo
 
-**Opcionales del enunciado:** he hecho el de **señalar los tickets de baja confianza** («Revisar», el contador en el resumen y un filtro para ver solo esos). No he hecho el resto:
+**Opcionales del enunciado:** he hecho dos.
 
-- **Pantalla de aciertos del modelo.** Los datos ya están: basta comparar `category_id` con `model_category_id`.
+- **Señalar los tickets de baja confianza:** «Revisar», el contador en el resumen y un filtro para ver solo esos.
+- **Pantalla de aciertos del modelo** (`/admin/aciertos`):
+  - Compara la categoría que propuso el modelo (`model_category_id`, que no se puede modificar) con la final.
+  - Muestra el porcentaje de acierto, cuántas ha corregido el administrador y la matriz de confusión con el acierto por categoría.
+  - Lista los tickets corregidos.
+  - Indica cuántos corregidos ya estaban marcados como «Revisar», para saber si el umbral de confianza sirve.
+  - El cálculo es una función pura (`lib/accuracy.ts`), separada de la consulta.
+
+No he hecho el resto:
+
 - **Tiempo real** en el kanban y en el panel, con Supabase Realtime.
 - **Cambiar el responsable de una categoría** desde la interfaz. La base de datos ya lo permite y está probado (permiso solo para el administrador sobre `categories.owner_id`), pero falta la pantalla.
 - **Resumen de una línea** de cada ticket generado por el modelo.
