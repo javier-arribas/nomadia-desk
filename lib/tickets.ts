@@ -134,7 +134,7 @@ export async function createManualTicket(
   db: AdminClient,
   input: NewTicket,
   options: Options = {},
-): Promise<{ id: string; outcome: ClassifyTicketOutcome }> {
+): Promise<{ id: string; number: number; outcome: ClassifyTicketOutcome }> {
   const { data, error } = await db
     .from('tickets')
     .insert({
@@ -145,12 +145,12 @@ export async function createManualTicket(
       body: input.body,
       created_by: input.createdBy,
     })
-    .select('id')
+    .select('id, number')
     .single()
   if (error) throw error
 
   const outcome = await classifyTicket(db, data.id, options)
-  return { id: data.id, outcome }
+  return { id: data.id, number: data.number, outcome }
 }
 
 export type ImportSummary = {
