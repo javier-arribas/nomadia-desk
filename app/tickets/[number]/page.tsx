@@ -12,6 +12,7 @@ import { EVENT_LABELS, formatDate, isStatus, STATUS_LABELS } from '@/lib/labels'
 import { getTicketByNumber, loadDirectory, type Directory } from '@/lib/ticket-queries'
 
 import { CategoryForm } from './category-form'
+import { StatusForm } from './status-form'
 
 export const metadata: Metadata = { title: 'Ticket · Nomadia' }
 
@@ -80,6 +81,9 @@ async function TicketContent({ params }: Pick<PageProps<'/tickets/[number]'>, 'p
           </article>
 
           <aside className="space-y-6">
+            <section className="rounded-lg border border-neutral-200 bg-white p-4">
+              <StatusForm ticketId={ticket.id} status={ticket.status} />
+            </section>
             <section
               aria-labelledby="classification"
               className="space-y-3 rounded-lg border border-neutral-200 bg-white p-4"
