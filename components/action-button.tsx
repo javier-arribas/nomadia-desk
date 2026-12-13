@@ -6,7 +6,7 @@ type ActionState = { ok: boolean; message: string } | undefined
 
 /**
  * Botón que lanza una Server Action y muestra su resultado debajo.
- * Funciona como un formulario, así que también funciona sin JavaScript.
+ * Es un formulario con useActionState: el resultado de la acción vuelve como estado.
  */
 export function ActionButton({
   action,
