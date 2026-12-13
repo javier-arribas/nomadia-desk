@@ -175,7 +175,7 @@ MAIL-017 se clasifica según su problema real, y el motivo empieza por el aviso.
 ## Casos de baja confianza
 
 - **Se asignan igualmente.** El flujo del enunciado dice que todo ticket clasificado entra en el tablero de su responsable, y retenerlo retrasaría justo las incidencias urgentes.
-- **Se señalan al administrador.** Por debajo de **0,85** el ticket lleva la etiqueta «Revisar» en la lista y en el detalle, y el resumen dice cuántos hay. El administrador los revisa y, si hace falta, corrige la categoría con un clic; el ticket pasa al nuevo responsable.
+- **Se señalan al administrador.** Por debajo de **0,85** el ticket lleva la etiqueta «Revisar» en la lista y en el detalle, y el resumen dice cuántos hay, con un enlace que filtra solo esos (`/admin?revisar=1`). El administrador los revisa y, si hace falta, corrige la categoría con un clic; el ticket pasa al nuevo responsable.
 - **Por qué 0,85.** La escala del prompt reserva el rango de **0,60 a 0,80** para «otra categoría también podría atenderlo y he tenido que desempatar», así que el umbral va justo encima. Lo comprobé con datos: con 0,85 se señalan solo casos que yo había marcado como ambiguos, sin ningún falso positivo entre los claros. En producción queda 1 (MAIL-006, con 0,80).
 - **Lo que he aprendido:** la confianza que declara el propio LLM es una señal **débil**. Con la escala mejoró, pero el modelo sigue dando 0,95 a algunos casos que yo considero ambiguos. Sirve para priorizar la revisión, no como garantía. En [Qué haría con más tiempo](#qué-he-dejado-fuera-y-qué-haría-con-más-tiempo) propongo cómo mejorarla.
 - **Se conserva la categoría del modelo** (`model_category_id`) aunque el administrador la corrija. Un trigger impide modificarla, así que se puede medir cuántas veces se equivocó.
@@ -227,6 +227,7 @@ Lo he probado de forma adversarial con la sesión de Lucía sobre un ticket de M
 
 ### Interfaz
 
+- **Concepto visual: un panel de salidas de aeropuerto.** Nomadia es una agencia de viajes y la aplicación hace lo mismo que un aeropuerto: cada correo «sale» hacia la puerta (equipo) y el destino (responsable) que le corresponden. Por eso el login y el panel del administrador usan letras que giran (split-flap), cada tarjeta del kanban es una tarjeta de embarque con muescas y talón, y el detalle muestra la ruta del ticket: origen → puerta → destino. Encima, paneles de vidrio translúcido sobre un fondo de mar y atardecer. Las letras que giran son decorativas: los lectores de pantalla leen el texto real y con «reducir movimiento» no se animan.
 - **Kanban con actualización optimista** (`useOptimistic`): la tarjeta cambia de columna al instante. Si el servidor rechaza el cambio, vuelve a su sitio y aparece un aviso.
 - **Accesible:** con teclado y avisos para lectores de pantalla (dnd-kit), selector «Mover a» como alternativa al arrastre y foco visible.
 - **Filtros en la URL** (`?estado=…&categoria=…`): se pueden compartir y recargar, y el filtrado se hace en la base de datos.
@@ -259,7 +260,7 @@ En `eval/gold.json` están los 10 correos que considero ambiguos, con la alterna
 
 ## Qué he dejado fuera y qué haría con más tiempo
 
-**Opcionales del enunciado:** he hecho el de **señalar los tickets de baja confianza** («Revisar» y el contador en el resumen). No he hecho el resto:
+**Opcionales del enunciado:** he hecho el de **señalar los tickets de baja confianza** («Revisar», el contador en el resumen y un filtro para ver solo esos). No he hecho el resto:
 
 - **Pantalla de aciertos del modelo.** Los datos ya están: basta comparar `category_id` con `model_category_id`.
 - **Tiempo real** en el kanban y en el panel, con Supabase Realtime.

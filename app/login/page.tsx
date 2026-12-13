@@ -1,55 +1,48 @@
 import type { Metadata } from 'next'
 
-import { Logo, LogoMark } from '@/components/logo'
+import { DeparturesBoard } from '@/components/departures-board'
+import { Logo } from '@/components/logo'
 
 import { LoginForm } from './login-form'
 
 export const metadata: Metadata = { title: 'Iniciar sesión · Nomadia' }
 
-const STEPS = [
-  'Llega un correo de un cliente.',
-  'El modelo lo lee y elige la categoría.',
-  'El ticket aparece en el tablero de su responsable.',
-]
-
 export default function LoginPage() {
   return (
-    <div className="grid flex-1 lg:grid-cols-2">
-      <aside className="hidden flex-col justify-between bg-brand-800 p-12 text-white lg:flex">
-        <div className="flex items-center gap-2">
-          <LogoMark className="size-8" />
-          <span className="font-semibold tracking-tight">Nomadia Travel</span>
-        </div>
-        <div className="max-w-md space-y-6">
-          <p className="text-3xl leading-tight font-semibold tracking-tight">
-            Cada correo de soporte, en manos de quien sabe resolverlo.
+    <div className="mx-auto grid w-full max-w-7xl flex-1 items-center gap-12 px-6 py-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:py-16">
+      <section aria-labelledby="hero" className="animate-rise space-y-8">
+        <Logo subtitle="Travel · Mesa de soporte" />
+        <div className="space-y-4">
+          <h1
+            id="hero"
+            className="max-w-xl text-4xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-5xl"
+          >
+            Cada correo sale hacia{' '}
+            <span className="bg-gradient-to-r from-brand-600 via-brand-500 to-sunset-500 bg-clip-text text-transparent">
+              su puerta de embarque.
+            </span>
+          </h1>
+          <p className="max-w-lg text-lg text-pretty text-brand-900/70">
+            Un modelo de lenguaje lee cada correo de soporte, decide qué equipo debe atenderlo y lo
+            deja en el tablero de su responsable.
           </p>
-          <ol className="space-y-3 text-brand-100">
-            {STEPS.map((step, index) => (
-              <li key={step} className="flex gap-3">
-                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-white/15 text-xs font-semibold text-white">
-                  {index + 1}
-                </span>
-                {step}
-              </li>
-            ))}
-          </ol>
         </div>
-        <p className="text-sm text-brand-200">Reservas · Facturación · Incidencias · Técnico</p>
-      </aside>
+        {/* 29 casillas (~610 px): cabe a una columna desde md y a dos columnas desde xl. */}
+        <div className="hidden md:block lg:hidden xl:block">
+          <DeparturesBoard />
+        </div>
+      </section>
 
-      <main className="flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-sm space-y-8">
-          <header className="space-y-6">
-            <div className="lg:hidden">
-              <Logo />
-            </div>
-            <div className="space-y-1">
-              <h1 className="text-2xl font-semibold tracking-tight">Iniciar sesión</h1>
-              <p className="text-sm text-neutral-500">
-                Entra con tu cuenta o elige un usuario de demostración.
-              </p>
-            </div>
+      <main className="animate-rise [animation-delay:120ms]">
+        <div className="mx-auto w-full max-w-md rounded-3xl p-8 glass sm:p-10">
+          <header className="mb-8 space-y-1.5">
+            <p className="font-mono text-xs tracking-[0.2em] text-brand-700 uppercase">
+              Tarjeta de embarque
+            </p>
+            <h2 className="text-2xl font-semibold tracking-tight">Iniciar sesión</h2>
+            <p className="text-sm text-brand-900/60">
+              Entra con tu cuenta o elige un usuario de demostración.
+            </p>
           </header>
           <LoginForm />
         </div>

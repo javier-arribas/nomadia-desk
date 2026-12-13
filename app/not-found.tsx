@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { Logo } from '@/components/logo'
+import { buttonPrimary } from '@/components/ui'
 
 export const metadata: Metadata = { title: 'No encontrado · Nomadia' }
 
@@ -13,16 +14,17 @@ export default function NotFound() {
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-6 px-4 py-16 text-center">
       <Logo />
-      <div className="space-y-2">
-        <h1 className="text-xl font-semibold">No hemos encontrado esta página</h1>
-        <p className="max-w-sm text-sm text-neutral-500">
+      <div className="max-w-md animate-rise space-y-3 rounded-3xl px-8 py-10 glass">
+        <p className="font-mono text-5xl font-semibold tracking-[0.2em] text-brand-900/80">404</p>
+        <p className="font-mono text-xs font-semibold tracking-[0.25em] text-sunset-500 uppercase">
+          Vuelo no encontrado
+        </p>
+        <h1 className="text-xl font-semibold text-brand-950">No hemos encontrado esta página</h1>
+        <p className="text-sm text-brand-900/60">
           Puede que el enlace no sea correcto o que el ticket no esté asignado a ti.
         </p>
       </div>
-      <Link
-        href="/"
-        className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800"
-      >
+      <Link href="/" className={buttonPrimary}>
         Volver al inicio
       </Link>
     </main>

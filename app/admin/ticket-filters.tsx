@@ -4,6 +4,7 @@ import Form from 'next/form'
 import Link from 'next/link'
 import type { ChangeEvent } from 'react'
 
+import { buttonSecondary, selectClass } from '@/components/ui'
 import { STATUSES, STATUS_LABELS, UNCLASSIFIED_FILTER } from '@/lib/labels'
 
 type Option = { value: string; label: string }
@@ -20,7 +21,7 @@ export function TicketFilters({
 }: {
   categories: Option[]
   owners: Option[]
-  current: { estado?: string; categoria?: string; responsable?: string }
+  current: { estado?: string; categoria?: string; responsable?: string; revisar?: boolean }
 }) {
   // Con JavaScript, cada cambio aplica el filtro sin pulsar el botón.
   const submitOnChange = (event: ChangeEvent<HTMLSelectElement>) =>
@@ -30,10 +31,12 @@ export function TicketFilters({
     ...STATUSES.map((status) => ({ value: status, label: STATUS_LABELS[status] })),
     { value: UNCLASSIFIED_FILTER, label: 'Sin clasificar' },
   ]
-  const hasFilters = Boolean(current.estado || current.categoria || current.responsable)
+  const hasFilters = Boolean(
+    current.estado || current.categoria || current.responsable || current.revisar,
+  )
 
   return (
-    <Form action="/admin" className="flex flex-wrap items-end gap-3">
+    <Form action="/admin" className="flex flex-wrap items-end gap-3 rounded-2xl p-3 glass">
       <FilterSelect
         name="estado"
         label="Estado"
@@ -56,14 +59,14 @@ export function TicketFilters({
         onChange={submitOnChange}
       />
       <noscript>
-        <button type="submit" className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm">
+        <button type="submit" className={buttonSecondary}>
           Filtrar
         </button>
       </noscript>
       {hasFilters && (
         <Link
           href="/admin"
-          className="py-1.5 text-sm text-neutral-600 underline-offset-4 hover:underline"
+          className="py-2 text-sm font-medium text-brand-700 underline-offset-4 hover:underline"
         >
           Quitar filtros
         </Link>
@@ -86,7 +89,7 @@ function FilterSelect({
   onChange: (event: ChangeEvent<HTMLSelectElement>) => void
 }) {
   return (
-    <label className="flex flex-col gap-1 text-xs font-medium text-neutral-600">
+    <label className="flex flex-col gap-1 text-xs font-medium text-brand-900/60">
       {label}
       <select
         // key: si cambia la URL (p. ej. «Quitar filtros»), el select se reinicia.
@@ -94,7 +97,7 @@ function FilterSelect({
         name={name}
         defaultValue={value ?? ''}
         onChange={onChange}
-        className="min-w-44 rounded-lg border border-neutral-300 bg-white px-2 py-1.5 text-sm font-normal text-neutral-900"
+        className={`${selectClass} min-w-40 font-normal`}
       >
         <option value="">Todos</option>
         {options.map((option) => (

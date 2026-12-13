@@ -2,10 +2,9 @@
 
 import { useActionState } from 'react'
 
-import { createTicket } from '../actions'
+import { buttonPrimary, inputClass } from '@/components/ui'
 
-const inputClass =
-  'w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/15 aria-invalid:border-red-500'
+import { createTicket } from '../actions'
 
 /** Formulario de alta manual. No pide categoría: la decide el modelo, como en un correo. */
 export function NewTicketForm() {
@@ -14,7 +13,12 @@ export function NewTicketForm() {
 
   return (
     // key: tras un error, el formulario se vuelve a montar con lo que se había escrito.
-    <form key={JSON.stringify(state?.values)} action={action} className="space-y-4" noValidate>
+    <form
+      key={JSON.stringify(state?.values)}
+      action={action}
+      className="space-y-5 rounded-3xl p-6 glass sm:p-8"
+      noValidate
+    >
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Nombre del remitente" name="fromName" error={errors.fromName}>
           <input
@@ -68,20 +72,19 @@ export function NewTicketForm() {
       </Field>
 
       {state?.message && (
-        <p role="alert" className="text-sm text-red-700">
+        <p
+          role="alert"
+          className="rounded-xl bg-red-50/90 px-3 py-2 text-sm text-red-800 ring-1 ring-red-200"
+        >
           {state.message}
         </p>
       )}
 
-      <div className="flex items-center gap-3">
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-60"
-        >
+      <div className="flex flex-wrap items-center gap-3 border-t border-dashed border-brand-900/15 pt-5">
+        <button type="submit" disabled={pending} className={buttonPrimary}>
           {pending ? 'Creando y clasificando…' : 'Crear ticket'}
         </button>
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-brand-900/55">
           El modelo elegirá la categoría y el ticket irá a su responsable.
         </p>
       </div>
@@ -102,7 +105,7 @@ function Field({
 }) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={name} className="text-sm font-medium">
+      <label htmlFor={name} className="text-sm font-medium text-brand-950">
         {label}
       </label>
       {children}

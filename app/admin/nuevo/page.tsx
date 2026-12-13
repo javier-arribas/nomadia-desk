@@ -26,13 +26,21 @@ async function NewTicketContent() {
   return (
     <>
       <AppHeader user={user} />
-      <main className="mx-auto w-full max-w-2xl flex-1 space-y-6 p-6">
-        <div>
-          <Link href="/admin" className="text-sm text-neutral-600 hover:underline">
-            ← Volver a administración
+      <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 px-4 py-8 sm:px-6">
+        <div className="animate-rise">
+          <Link
+            href="/admin"
+            className="text-sm font-medium text-brand-800/70 transition hover:text-brand-900"
+          >
+            ← Torre de control
           </Link>
-          <h1 className="mt-2 text-xl font-semibold">Nuevo ticket</h1>
-          <p className="mt-1 text-sm text-neutral-500">
+          <p className="mt-4 font-mono text-xs font-semibold tracking-[0.25em] text-brand-700/70 uppercase">
+            Facturar equipaje · alta manual
+          </p>
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight text-brand-950">
+            Nuevo ticket
+          </h1>
+          <p className="mt-2 max-w-xl text-sm text-brand-900/65">
             Para incidencias que llegan por otro canal, como una llamada. Se clasifica igual que un
             correo.
           </p>
