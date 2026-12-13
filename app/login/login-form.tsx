@@ -2,31 +2,66 @@
 
 import { useActionState, useRef } from 'react'
 
+import { buttonPrimary, inputClass } from '@/components/ui'
+
 import { signIn } from './actions'
 
-// Usuarios de demostración (también en el README). Rellenan el formulario con un clic.
+// Usuarios de demostración (también en el README). Un clic y se entra con ese usuario.
 const DEMO_USERS = [
-  { email: 'admin@nomadia.demo', label: 'Administración', detail: 'Ve todos los tickets' },
-  { email: 'lucia@nomadia.demo', label: 'Lucía Ferrer', detail: 'Reservas' },
-  { email: 'marc@nomadia.demo', label: 'Marc Oliver', detail: 'Facturación' },
-  { email: 'irene@nomadia.demo', label: 'Irene Salas', detail: 'Incidencias' },
-  { email: 'dani@nomadia.demo', label: 'Dani Pons', detail: 'Técnico' },
+  {
+    email: 'admin@nomadia.demo',
+    name: 'Administración',
+    area: 'Todos los tickets',
+    initials: 'AD',
+    tone: 'from-brand-700 to-brand-950',
+  },
+  {
+    email: 'lucia@nomadia.demo',
+    name: 'Lucía Ferrer',
+    area: 'Reservas',
+    initials: 'LF',
+    tone: 'from-sky-400 to-sky-700',
+  },
+  {
+    email: 'marc@nomadia.demo',
+    name: 'Marc Oliver',
+    area: 'Facturación',
+    initials: 'MO',
+    tone: 'from-emerald-400 to-emerald-700',
+  },
+  {
+    email: 'irene@nomadia.demo',
+    name: 'Irene Salas',
+    area: 'Incidencias',
+    initials: 'IS',
+    tone: 'from-orange-400 to-orange-700',
+  },
+  {
+    email: 'dani@nomadia.demo',
+    name: 'Dani Pons',
+    area: 'Técnico',
+    initials: 'DP',
+    tone: 'from-violet-400 to-violet-700',
+  },
 ]
 const DEMO_PASSWORD = 'Nomadia2026!'
 
 export function LoginForm() {
   const [state, action, pending] = useActionState(signIn, undefined)
+  const formRef = useRef<HTMLFormElement>(null)
   const emailRef = useRef<HTMLInputElement>(null)
   const passwordRef = useRef<HTMLInputElement>(null)
 
-  function fillDemoUser(email: string) {
-    if (emailRef.current) emailRef.current.value = email
-    if (passwordRef.current) passwordRef.current.value = DEMO_PASSWORD
+  function enterAs(email: string) {
+    if (!emailRef.current || !passwordRef.current) return
+    emailRef.current.value = email
+    passwordRef.current.value = DEMO_PASSWORD
+    formRef.current?.requestSubmit()
   }
 
   return (
     <div className="space-y-8">
-      <form action={action} className="space-y-4">
+      <form ref={formRef} action={action} className="space-y-4">
         <div className="space-y-1.5">
           <label htmlFor="email" className="text-sm font-medium">
             Email
@@ -39,7 +74,8 @@ export function LoginForm() {
             autoComplete="email"
             required
             defaultValue={state?.email}
-            className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/15"
+            placeholder="nombre@nomadia.demo"
+            className={inputClass}
           />
         </div>
         <div className="space-y-1.5">
@@ -53,47 +89,64 @@ export function LoginForm() {
             type="password"
             autoComplete="current-password"
             required
-            className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/15"
+            className={inputClass}
           />
         </div>
 
         {state?.error && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="rounded-lg bg-red-50/80 px-3 py-2 text-sm text-red-800">
             {state.error}
           </p>
         )}
 
-        <button
-          type="submit"
-          disabled={pending}
-          className="w-full rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-60"
-        >
-          {pending ? 'Entrando…' : 'Entrar'}
+        <button type="submit" disabled={pending} className={`${buttonPrimary} w-full`}>
+          {pending ? 'Embarcando…' : 'Entrar'}
         </button>
       </form>
 
-      <section aria-labelledby="demo-users" className="space-y-2">
-        <h2
-          id="demo-users"
-          className="text-xs font-medium tracking-wide text-neutral-500 uppercase"
-        >
-          Usuarios de demostración
-        </h2>
-        <ul className="divide-y divide-neutral-200 rounded-lg border border-neutral-200 bg-white">
+      <section aria-labelledby="demo-users" className="space-y-3">
+        <div className="flex items-center gap-3">
+          <span className="h-px flex-1 bg-brand-900/10" />
+          <h3
+            id="demo-users"
+            className="font-mono text-[0.7rem] tracking-[0.18em] text-brand-900/50 uppercase"
+          >
+            Entrar como
+          </h3>
+          <span className="h-px flex-1 bg-brand-900/10" />
+        </div>
+        <ul className="grid gap-1.5">
           {DEMO_USERS.map((user) => (
             <li key={user.email}>
               <button
                 type="button"
-                onClick={() => fillDemoUser(user.email)}
-                className="flex w-full items-center justify-between px-3 py-2 text-left text-sm hover:bg-neutral-50"
+                disabled={pending}
+                onClick={() => enterAs(user.email)}
+                className="group flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left text-sm transition hover:bg-white/70 disabled:opacity-60"
               >
-                <span className="font-medium">{user.label}</span>
-                <span className="text-neutral-500">{user.detail}</span>
+                <span
+                  aria-hidden
+                  className={`flex size-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-[0.7rem] font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.35)] ${user.tone}`}
+                >
+                  {user.initials}
+                </span>
+                <span className="flex-1">
+                  <span className="block font-medium">{user.name}</span>
+                  <span className="block text-xs text-brand-900/55">{user.area}</span>
+                </span>
+                <span
+                  aria-hidden
+                  className="text-brand-700 opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100"
+                >
+                  →
+                </span>
               </button>
             </li>
           ))}
         </ul>
-        <p className="text-xs text-neutral-500">Contraseña de todos: {DEMO_PASSWORD}</p>
+        <p className="text-center text-xs text-brand-900/50">
+          Contraseña de todos: <span className="font-mono">{DEMO_PASSWORD}</span>
+        </p>
       </section>
     </div>
   )

@@ -11,7 +11,7 @@ export function NavLinks({ links }: { links: NavLink[] }) {
 
   return (
     <nav aria-label="Principal">
-      <ul className="flex items-center gap-1">
+      <ul className="inline-flex items-center gap-1 rounded-xl bg-brand-900/[0.04] p-1">
         {links.map((link) => {
           const active = pathname === link.href
           return (
@@ -19,10 +19,10 @@ export function NavLinks({ links }: { links: NavLink[] }) {
               <Link
                 href={link.href}
                 aria-current={active ? 'page' : undefined}
-                className={`rounded-md px-3 py-1.5 text-sm font-medium ${
+                className={`block rounded-lg px-3 py-1.5 text-sm font-medium transition ${
                   active
-                    ? 'bg-brand-50 text-brand-800'
-                    : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900'
+                    ? 'bg-white text-brand-900 shadow-[0_1px_2px_rgb(16_42_56/0.1),inset_0_1px_0_white]'
+                    : 'text-brand-900/60 hover:text-brand-950'
                 }`}
               >
                 {link.label}
