@@ -1,26 +1,37 @@
 @import 'tailwindcss';
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/*
+ * Identidad de Nomadia: un verde azulado de viaje (mar, mapas) como color de
+ * marca, sobre grises neutros. Solo hay tema claro: es una herramienta interna
+ * de trabajo y un tema oscuro a medias se ve peor que no tenerlo.
+ */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@theme {
+  --color-brand-50: oklch(0.97 0.02 190);
+  --color-brand-100: oklch(0.93 0.04 190);
+  --color-brand-200: oklch(0.86 0.07 190);
+  --color-brand-500: oklch(0.6 0.11 195);
+  --color-brand-600: oklch(0.52 0.1 198);
+  --color-brand-700: oklch(0.45 0.09 200);
+  --color-brand-800: oklch(0.38 0.07 202);
+  --color-brand-900: oklch(0.3 0.05 205);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  body {
+    @apply bg-neutral-50 font-sans text-neutral-900;
+  }
+
+  /* Foco visible para quien navega con teclado, en todos los elementos. */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-600;
+  }
 }

@@ -5,7 +5,7 @@ import { Suspense } from 'react'
 
 import { retryTicket } from '@/app/admin/actions'
 import { ActionButton } from '@/components/action-button'
-import { AppHeader, AppHeaderSkeleton } from '@/components/app-header'
+import { AppHeader, PageSkeleton } from '@/components/app-header'
 import { CategoryBadge, ConfidenceBadge, StatusBadge } from '@/components/badges'
 import { homePathFor, requireUser } from '@/lib/auth'
 import { EVENT_LABELS, formatDate, isStatus, STATUS_LABELS } from '@/lib/labels'
@@ -21,7 +21,7 @@ export const maxDuration = 60
 
 export default function TicketPage({ params }: PageProps<'/tickets/[number]'>) {
   return (
-    <Suspense fallback={<AppHeaderSkeleton />}>
+    <Suspense fallback={<PageSkeleton />}>
       <TicketContent params={params} />
     </Suspense>
   )
@@ -46,10 +46,10 @@ async function TicketContent({ params }: Pick<PageProps<'/tickets/[number]'>, 'p
   return (
     <>
       <AppHeader user={user} />
-      <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 p-6">
+      <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-6">
         <div>
           <Link href={homePathFor(user.role)} className="text-sm text-neutral-600 hover:underline">
-            ← Volver
+            ← {isAdmin ? 'Todos los tickets' : 'Mi tablero'}
           </Link>
           <h1 className="mt-2 text-xl font-semibold">
             <span className="mr-2 text-neutral-400 tabular-nums">#{ticket.number}</span>
@@ -69,7 +69,7 @@ async function TicketContent({ params }: Pick<PageProps<'/tickets/[number]'>, 'p
         </div>
 
         <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
-          <article className="rounded-lg border border-neutral-200 bg-white">
+          <article className="self-start rounded-lg border border-neutral-200 bg-white">
             <header className="border-b border-neutral-200 px-4 py-3 text-sm">
               <p>
                 <span className="font-medium">{ticket.from_name}</span>{' '}
@@ -77,7 +77,9 @@ async function TicketContent({ params }: Pick<PageProps<'/tickets/[number]'>, 'p
               </p>
               <p className="text-neutral-500">{formatDate(ticket.received_at)}</p>
             </header>
-            <p className="px-4 py-4 text-sm leading-relaxed whitespace-pre-wrap">{ticket.body}</p>
+            <p className="px-4 py-4 text-sm leading-relaxed whitespace-pre-wrap">
+              <EmailBody text={ticket.body} />
+            </p>
           </article>
 
           <aside className="space-y-6">
@@ -170,6 +172,23 @@ async function TicketContent({ params }: Pick<PageProps<'/tickets/[number]'>, 'p
         </div>
       </main>
     </>
+  )
+}
+
+/** Resalta los localizadores de reserva (NMD-12345) para encontrarlos de un vistazo. */
+function EmailBody({ text }: { text: string }) {
+  // Con un grupo de captura, split() deja los localizadores en las posiciones impares.
+  return text.split(/(NMD-\d{5})/).map((part, index) =>
+    index % 2 === 1 ? (
+      <span
+        key={index}
+        className="rounded bg-brand-50 px-1 font-mono text-[0.9em] text-brand-800 ring-1 ring-brand-200"
+      >
+        {part}
+      </span>
+    ) : (
+      part
+    ),
   )
 }
 
