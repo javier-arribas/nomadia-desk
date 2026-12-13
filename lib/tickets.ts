@@ -172,22 +172,41 @@ export async function importEmailPool(
 ): Promise<ImportSummary> {
   const emails = options.emails ?? loadEmailPool()
 
-  const { data: inserted, error } = await db
+  // Solo se insertan los correos que aún no son tickets. El upsert con
+  // ignoreDuplicates sigue haciendo falta por si dos importaciones coinciden,
+  // pero en Postgres gasta un número de la secuencia por cada fila aunque no la
+  // inserte: sin este filtro, cada reimportación dejaría un hueco de 50 números.
+  const { data: existing, error: existingError } = await db
     .from('tickets')
-    .upsert(
-      emails.map((email) => ({
-        source: 'email' as const,
-        source_email_id: email.id,
-        from_name: email.from_name,
-        from_email: email.from_email,
-        subject: email.subject,
-        body: email.body,
-        received_at: email.received_at,
-      })),
-      { onConflict: 'source_email_id', ignoreDuplicates: true },
+    .select('source_email_id')
+    .in(
+      'source_email_id',
+      emails.map((email) => email.id),
     )
-    .select('id')
-  if (error) throw error
+  if (existingError) throw existingError
+  const imported = new Set(existing.map((ticket) => ticket.source_email_id))
+  const newEmails = emails.filter((email) => !imported.has(email.id))
+
+  let insertedCount = 0
+  if (newEmails.length > 0) {
+    const { data: inserted, error } = await db
+      .from('tickets')
+      .upsert(
+        newEmails.map((email) => ({
+          source: 'email' as const,
+          source_email_id: email.id,
+          from_name: email.from_name,
+          from_email: email.from_email,
+          subject: email.subject,
+          body: email.body,
+          received_at: email.received_at,
+        })),
+        { onConflict: 'source_email_id', ignoreDuplicates: true },
+      )
+      .select('id')
+    if (error) throw error
+    insertedCount = inserted.length
+  }
 
   const pendingIds = await findUnclassifiedTicketIds(db, {
     sourceEmailIds: emails.map((email) => email.id),
@@ -196,7 +215,7 @@ export async function importEmailPool(
 
   return {
     inPool: emails.length,
-    inserted: inserted.length,
+    inserted: insertedCount,
     classified: counts.classified,
     failed: counts.failed,
   }
