@@ -2,6 +2,8 @@
 
 import { useActionState } from 'react'
 
+import { buttonPrimary, buttonSecondary } from './ui'
+
 type ActionState = { ok: boolean; message: string } | undefined
 
 /**
@@ -26,17 +28,19 @@ export function ActionButton({
       <button
         type="submit"
         disabled={pending}
-        className={
-          variant === 'primary'
-            ? 'rounded-lg bg-brand-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-60'
-            : 'rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-neutral-50 disabled:opacity-60'
-        }
+        className={variant === 'primary' ? buttonPrimary : buttonSecondary}
       >
+        {pending && (
+          <span
+            aria-hidden
+            className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent"
+          />
+        )}
         {pending ? pendingLabel : label}
       </button>
       <p
         role="status"
-        className={`max-w-xs text-xs ${state?.ok === false ? 'text-red-700' : 'text-neutral-500'}`}
+        className={`max-w-xs text-xs ${state?.ok === false ? 'text-red-700' : 'text-brand-900/60'}`}
       >
         {state?.message}
       </p>

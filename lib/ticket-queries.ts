@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { LOW_CONFIDENCE_THRESHOLD } from './classifier/schema'
 import { createServerSupabase } from './db/server'
 import { isLowConfidence, isStatus, UNCLASSIFIED_FILTER, type TicketStatus } from './labels'
 
@@ -33,6 +34,8 @@ export type TicketFilters = {
   estado?: string
   categoria?: string
   responsable?: string
+  /** Solo los clasificados con confianza baja, para revisarlos. */
+  revisar?: boolean
 }
 
 const LIST_COLUMNS =
@@ -52,6 +55,7 @@ export async function listTickets(filters: TicketFilters) {
   }
   if (filters.categoria) query = query.eq('category_id', filters.categoria)
   if (filters.responsable) query = query.eq('owner_id', filters.responsable)
+  if (filters.revisar) query = query.lt('confidence', LOW_CONFIDENCE_THRESHOLD)
 
   const { data, error } = await query
   if (error) throw error
