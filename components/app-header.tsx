@@ -9,6 +9,7 @@ import { NavLinks, type NavLink } from './nav-links'
 const ADMIN_LINKS: NavLink[] = [
   { href: '/admin', label: 'Tickets' },
   { href: '/admin/nuevo', label: 'Nuevo ticket' },
+  { href: '/admin/aciertos', label: 'Aciertos' },
 ]
 const OWNER_LINKS: NavLink[] = [{ href: '/tablero', label: 'Mi tablero' }]
 

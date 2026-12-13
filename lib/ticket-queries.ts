@@ -108,6 +108,22 @@ export async function loadSummary(): Promise<TicketSummary> {
   return summary
 }
 
+/**
+ * Tickets clasificados con la categoría que propuso el modelo y la que tienen
+ * ahora. Si no coinciden, el administrador la corrigió: es un fallo del modelo.
+ */
+export async function loadClassifiedForAccuracy() {
+  const supabase = await createServerSupabase()
+  const { data, error } = await supabase
+    .from('tickets')
+    .select('id, number, subject, category_id, model_category_id, confidence')
+    .eq('classification_state', 'classified')
+    .not('model_category_id', 'is', null)
+    .order('number')
+  if (error) throw error
+  return data
+}
+
 /** Un ticket con su historial, o null si no existe o el usuario no puede verlo. */
 export async function getTicketByNumber(number: number) {
   const supabase = await createServerSupabase()
