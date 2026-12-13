@@ -1,24 +1,115 @@
 @import 'tailwindcss';
 
 /*
- * Identidad de Nomadia: un verde azulado de viaje (mar, mapas) como color de
- * marca, sobre grises neutros. Solo hay tema claro: es una herramienta interna
- * de trabajo y un tema oscuro a medias se ve peor que no tenerlo.
+ * Nomadia · «Salidas»
+ *
+ * La mesa de soporte reparte correos a equipos igual que un aeropuerto reparte
+ * vuelos a puertas de embarque. De ahí sale el lenguaje visual:
+ *   - vidrio líquido (translúcido, con brillo en el borde) sobre un fondo vivo
+ *     de mar y atardecer con curvas de nivel de mapa;
+ *   - el panel de salidas con letras que giran (split-flap) para los datos clave;
+ *   - los tickets como tarjetas de embarque, con troquel y muescas.
+ * Solo tema claro: es una herramienta interna de trabajo.
  */
+
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 @theme {
+  /* Mar: color de marca */
   --color-brand-50: oklch(0.97 0.02 190);
   --color-brand-100: oklch(0.93 0.04 190);
   --color-brand-200: oklch(0.86 0.07 190);
+  --color-brand-300: oklch(0.77 0.1 192);
   --color-brand-500: oklch(0.6 0.11 195);
   --color-brand-600: oklch(0.52 0.1 198);
   --color-brand-700: oklch(0.45 0.09 200);
   --color-brand-800: oklch(0.38 0.07 202);
   --color-brand-900: oklch(0.3 0.05 205);
+  --color-brand-950: oklch(0.2 0.035 210);
+
+  /* Atardecer: acento cálido, solo para detalles */
+  --color-sunset-300: oklch(0.83 0.1 50);
+  --color-sunset-400: oklch(0.76 0.14 45);
+  --color-sunset-500: oklch(0.69 0.17 40);
+
+  /* Panel de salidas */
+  --color-board: oklch(0.19 0.02 230);
+  --color-flap: oklch(0.26 0.02 230);
+  --color-flap-ink: oklch(0.93 0.08 90);
+
+  --ease-glass: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --animate-flap: flap 0.18s var(--ease-glass);
+  --animate-rise: rise 0.5s var(--ease-glass) both;
+  --animate-drift: drift 24s ease-in-out infinite alternate;
+
+  @keyframes flap {
+    0% {
+      transform: rotateX(-90deg);
+      opacity: 0.2;
+    }
+    100% {
+      transform: rotateX(0);
+      opacity: 1;
+    }
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(8px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+  @keyframes drift {
+    from {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+      transform: translate3d(4%, -3%, 0) scale(1.08);
+    }
+  }
+}
+
+/* Vidrio líquido: translúcido, desenfoca lo de detrás, brillo especular arriba. */
+@utility glass {
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.48));
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid rgb(255 255 255 / 0.7);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    inset 0 -1px 0 rgb(255 255 255 / 0.25),
+    0 1px 2px rgb(16 42 56 / 0.06),
+    0 12px 32px -12px rgb(16 42 56 / 0.22);
+}
+
+/* Vidrio más opaco, para superficies con mucho texto (tablas, el correo). */
+@utility glass-solid {
+  background: linear-gradient(170deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.78));
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  border: 1px solid rgb(255 255 255 / 0.8);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 1),
+    0 1px 2px rgb(16 42 56 / 0.05),
+    0 16px 40px -16px rgb(16 42 56 / 0.2);
+}
+
+/* Vidrio oscuro tintado: el panel de salidas. */
+@utility glass-dark {
+  background: linear-gradient(165deg, rgb(20 38 48 / 0.92), rgb(12 24 32 / 0.88));
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 24px 48px -16px rgb(8 20 28 / 0.45);
 }
 
 @layer base {
@@ -27,11 +118,54 @@
   }
 
   body {
-    @apply bg-neutral-50 font-sans text-neutral-900;
+    @apply min-h-dvh font-sans text-brand-950 antialiased;
+    background-color: oklch(0.965 0.012 200);
+  }
+
+  /*
+   * Fondo vivo, fijo detrás de todo: manchas de color que se mueven muy despacio
+   * (mar, cielo y atardecer) y unas curvas de nivel como de mapa.
+   */
+  body::before,
+  body::after {
+    content: '';
+    position: fixed;
+    inset: -10%;
+    z-index: -1;
+    pointer-events: none;
+  }
+  body::before {
+    background:
+      radial-gradient(40% 45% at 12% 8%, oklch(0.85 0.09 195 / 0.75), transparent 70%),
+      radial-gradient(35% 40% at 88% 18%, oklch(0.88 0.06 240 / 0.6), transparent 70%),
+      radial-gradient(45% 45% at 78% 92%, oklch(0.88 0.08 50 / 0.55), transparent 70%),
+      radial-gradient(40% 40% at 18% 85%, oklch(0.9 0.07 170 / 0.5), transparent 70%);
+    animation: var(--animate-drift);
+  }
+  body::after {
+    opacity: 0.35;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640' viewBox='0 0 640 640'%3E%3Cg fill='none' stroke='%23157a7a' stroke-opacity='.16' stroke-width='1'%3E%3Cpath d='M-40 120c90-40 170 30 260-10s150-90 250-50 150 60 210 20'/%3E%3Cpath d='M-40 170c90-40 170 30 260-10s150-90 250-50 150 60 210 20'/%3E%3Cpath d='M-40 220c100-30 160 40 260 0s160-80 250-40 150 50 210 10'/%3E%3Cpath d='M-40 330c80 50 170-20 260 20s150 80 250 40 150-60 210-20'/%3E%3Cpath d='M-40 380c80 50 170-20 260 20s150 80 250 40 150-60 210-20'/%3E%3Cpath d='M-40 500c90-30 180 40 260 0s160-70 250-30 140 50 210 10'/%3E%3Cpath d='M-40 550c90-30 180 40 260 0s160-70 250-30 140 50 210 10'/%3E%3Cellipse cx='470' cy='300' rx='60' ry='34'/%3E%3Cellipse cx='470' cy='300' rx='100' ry='60'/%3E%3Cellipse cx='130' cy='460' rx='44' ry='26'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 640px 640px;
+    mask-image: radial-gradient(80% 70% at 50% 40%, black, transparent);
   }
 
   /* Foco visible para quien navega con teclado, en todos los elementos. */
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-brand-600;
+  }
+
+  ::selection {
+    background: oklch(0.86 0.07 190);
+  }
+}
+
+/* Quien pide menos movimiento en su sistema no ve animaciones decorativas. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
