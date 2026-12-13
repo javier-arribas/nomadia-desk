@@ -279,25 +279,43 @@ En `eval/gold.json` están los 10 correos que considero ambiguos, con la alterna
 
 ## Cómo he usado la IA
 
-<!-- TODO (Javier): revisa esta sección y escríbela con tus palabras antes de entregar. -->
+He trabajado con **Claude Code** (Anthropic), integrado en VS Code, como asistente de programación durante todo el proyecto. La IA escribió la mayor parte del código. Mi trabajo fue decidir qué construir, darle el contexto correcto, ponerle límites y **no aceptar nada sin una prueba que lo demostrara**.
 
-He trabajado con **Claude Code** (Anthropic) integrado en VS Code como asistente de programación durante todo el proyecto, y lo he usado así:
+### Cómo lo organicé
 
-- **Plan.** Con el enunciado, le pedí un plan por fases con la lista de requisitos para comprobar al final. Las fases y el orden los decidí yo: lo obligatorio primero y lo opcional al final.
-- **Código.** La IA escribió la mayor parte del código (migraciones, clasificador, Server Actions e interfaz) a partir de lo que le pedía en cada paso. Yo revisaba cada cambio antes de hacer el commit. Los commits, las ramas y las PR los he hecho yo, en pasos pequeños, para que el historial se pueda seguir.
-- **Documentación actualizada.** Next.js 16 cambia cosas respecto a versiones anteriores (`proxy.ts` en lugar de `middleware.ts`, Cache Components, `retry()` en `error.tsx`). Le hice leer la documentación incluida en `node_modules/next/dist/docs` antes de escribir código, en lugar de fiarse de lo que recordaba.
-- **Verificación.** No di nada por bueno sin probarlo:
-  - Tests de SQL de la lógica y la seguridad.
-  - La evaluación del clasificador contra mi etiquetado.
-  - Pruebas de extremo a extremo con sesiones reales de cada usuario, incluidas las de intentar saltarse los permisos.
-  - Revisión visual con capturas de Chrome en escritorio y en móvil.
+- **Primero el plan, después el código.** Antes de escribir nada, convertimos el enunciado en un plan por fases con una matriz de requisitos para comprobar al final. Las prioridades las fijé yo: primero lo obligatorio, desplegado pronto, y los opcionales al final.
+- **Pasos pequeños y revisables.** Cada fase tuvo su rama y su PR, y cada commit agrupa dos o tres cambios relacionados. Revisé cada diff antes del commit; los commits, las ramas y los merges los hice yo, para que el historial cuente cómo se construyó.
+- **Un registro de decisiones.** Durante todo el proyecto mantuve una bitácora (fuera del repositorio) con los comandos, las decisiones, los problemas y cómo se resolvieron. Así la IA trabajaba siempre con el contexto de lo ya decidido, en lugar de repetir debates.
+- **Contexto actualizado en vez de memoria.** Next.js 16 cambia mucho respecto a lo que un modelo suele recordar (`proxy.ts`, Cache Components, `retry()` en `error.tsx`). Le exigí leer la documentación incluida en `node_modules/next/dist/docs` antes de tocar cada API. Así evité código que compila pero ya está obsoleto.
 
-  Así aparecieron cosas que no se ven leyendo el código: el error de prerenderizado con `Date.now()` de Supabase, los huecos en la numeración al reimportar o el cuelgue de los formularios sin JavaScript.
+### La IA como herramienta de medición, no solo de escritura
 
-- **Clasificación de referencia.** La IA propuso una etiqueta y una justificación para cada correo. Yo las revisé antes de escribir el prompt, para medir con algo independiente de lo que dijera el modelo.
-- **Seguridad.** Nunca le pasé los valores de las claves: comprobaba las variables de entorno solo por nombre y longitud. Cuando una clave secreta se le envió por accidente (al tenerla seleccionada en el editor), la roté.
-- **Lo que decidí yo:**
-  - Gemini en lugar de un modelo de pago, y cambiar de modelo cuando el primero era lento.
-  - Agrupar los commits y cómo nombrar las ramas.
-  - Las interpretaciones de los casos ambiguos que aparecen en este README.
-  - Renumerar los tickets y rotar las claves.
+- **Una referencia contra la que medir.** La IA propuso una categoría y una justificación para cada uno de los 50 correos; yo las revisé una a una y marqué los 10 ambiguos (`eval/gold.json`). Con eso montamos `npm run eval`, que da el acierto, la matriz de confusión y los casos que fallan.
+- **El prompt se mejoró con datos, no a ojo.** Cada cambio del prompt se midió con ese script. La versión 1 acertaba, pero la confianza no servía para nada (0,95 de media en los claros y 0,91 en los dudosos). La versión 2 añade una escala con límites, y ahora la confianza baja coincide con los casos que yo había marcado como ambiguos. La tabla de iteraciones está más arriba.
+- **El modelo también se eligió midiendo.** Comparé varios modelos de Gemini por acierto, latencia y errores 503, y me quedé con el más rápido que no perdía acierto, con otro de respaldo.
+
+### No me fié de lo que «parecía funcionar»
+
+Todo cambio pasaba por una comprobación real, no por leer el código:
+
+- Tests de SQL para la lógica y la seguridad (33), ejecutados también sobre una base vacía con las migraciones desde cero.
+- Pruebas de extremo a extremo con sesiones reales de cada usuario, incluidas pruebas **adversariales**: intentar abrir, mover y modificar tickets ajenos desde la aplicación, desde supabase-js y llamando a las Server Actions directamente.
+- Revisión visual con capturas de Chrome sin interfaz, en escritorio y en móvil. Así salieron fallos de maquetación que nadie había visto.
+
+Así aparecieron problemas que el código no mostraba: el error de prerenderizado de Supabase con `Date.now()`, los huecos en la numeración al reimportar y el cuelgue de los formularios sin JavaScript. Los que no arreglé están documentados en las limitaciones conocidas.
+
+También revisé el propio README contra los datos. Por ejemplo, un primer borrador decía que el pool tenía correos en cinco idiomas, y en realidad solo hay inglés y portugués.
+
+### Seguridad trabajando con un asistente
+
+- Nunca le pasé los valores de las claves: las variables de entorno se comprobaban solo por nombre y longitud.
+- Cuando una clave secreta se le envió sin querer, al tenerla seleccionada en el editor, la traté como comprometida y la roté al momento.
+- Toda escritura en la base de datos de producción (importaciones, renumeración) necesitaba mi aprobación explícita.
+
+### Lo que decidí yo
+
+- Gemini (plan gratuito) en lugar de un modelo de pago, y cambiar de modelo cuando el primero era lento.
+- Cómo resolver los casos ambiguos del enunciado (MAIL-006, MAIL-041…) y el umbral de baja confianza.
+- Asignar igualmente los tickets dudosos y señalarlos, en lugar de retenerlos.
+- Renumerar los tickets en producción y rotar las claves.
+- La forma de trabajar: ramas, commits agrupados y PR por fase.
