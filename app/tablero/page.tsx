@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 
-import { AppHeader, AppHeaderSkeleton } from '@/components/app-header'
+import { AppHeader, PageSkeleton } from '@/components/app-header'
 import { requireOwner } from '@/lib/auth'
 import { listTickets, loadDirectory } from '@/lib/ticket-queries'
 
@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: 'Mi tablero · Nomadia' }
 
 export default function BoardPage() {
   return (
-    <Suspense fallback={<AppHeaderSkeleton />}>
+    <Suspense fallback={<PageSkeleton />}>
       <BoardContent />
     </Suspense>
   )

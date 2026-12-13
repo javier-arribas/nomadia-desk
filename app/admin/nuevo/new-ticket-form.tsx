@@ -5,7 +5,7 @@ import { useActionState } from 'react'
 import { createTicket } from '../actions'
 
 const inputClass =
-  'w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/10 aria-invalid:border-red-500'
+  'w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/15 aria-invalid:border-red-500'
 
 /** Formulario de alta manual. No pide categoría: la decide el modelo, como en un correo. */
 export function NewTicketForm() {
@@ -77,7 +77,7 @@ export function NewTicketForm() {
         <button
           type="submit"
           disabled={pending}
-          className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800 disabled:opacity-60"
+          className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-60"
         >
           {pending ? 'Creando y clasificando…' : 'Crear ticket'}
         </button>

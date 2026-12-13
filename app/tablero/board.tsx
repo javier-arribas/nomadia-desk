@@ -168,6 +168,13 @@ export function Board({
   )
 }
 
+const STATUS_DOT: Record<TicketStatus, string> = {
+  nuevo: 'bg-blue-500',
+  en_curso: 'bg-amber-500',
+  esperando_cliente: 'bg-neutral-400',
+  resuelto: 'bg-green-500',
+}
+
 function Column({
   status,
   count,
@@ -185,11 +192,14 @@ function Column({
       ref={setNodeRef}
       aria-labelledby={headingId}
       className={`flex min-h-64 flex-col rounded-lg border p-3 transition-colors ${
-        isOver ? 'border-neutral-400 bg-neutral-100' : 'border-neutral-200 bg-neutral-50'
+        isOver ? 'border-brand-500 bg-brand-50' : 'border-neutral-200 bg-neutral-100/70'
       }`}
     >
       <h2 id={headingId} className="mb-3 flex items-center justify-between text-sm font-semibold">
-        {STATUS_LABELS[status]}
+        <span className="flex items-center gap-2">
+          <span className={`size-2 rounded-full ${STATUS_DOT[status]}`} aria-hidden />
+          {STATUS_LABELS[status]}
+        </span>
         <span className="rounded-full bg-white px-2 text-xs font-medium text-neutral-500 tabular-nums ring-1 ring-neutral-200">
           {count}
         </span>

@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Suspense } from 'react'
 
-import { AppHeader, AppHeaderSkeleton } from '@/components/app-header'
+import { AppHeader, PageSkeleton } from '@/components/app-header'
 import { requireAdmin } from '@/lib/auth'
 
 import { NewTicketForm } from './new-ticket-form'
@@ -14,7 +14,7 @@ export const maxDuration = 60
 
 export default function NewTicketPage() {
   return (
-    <Suspense fallback={<AppHeaderSkeleton />}>
+    <Suspense fallback={<PageSkeleton />}>
       <NewTicketContent />
     </Suspense>
   )

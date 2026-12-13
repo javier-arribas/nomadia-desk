@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { Suspense } from 'react'
 
 import { ActionButton } from '@/components/action-button'
-import { AppHeader, AppHeaderSkeleton } from '@/components/app-header'
+import { AppHeader, PageSkeleton } from '@/components/app-header'
 import { CategoryBadge, ConfidenceBadge, StatusBadge } from '@/components/badges'
 import { requireAdmin } from '@/lib/auth'
 import { formatDate, STATUS_LABELS, STATUSES, UNCLASSIFIED_FILTER } from '@/lib/labels'
@@ -29,7 +29,7 @@ export const maxDuration = 300
 // el esqueleto se sirve al instante y el contenido del usuario llega después.
 export default function AdminPage({ searchParams }: PageProps<'/admin'>) {
   return (
-    <Suspense fallback={<AppHeaderSkeleton />}>
+    <Suspense fallback={<PageSkeleton />}>
       <AdminContent searchParams={searchParams} />
     </Suspense>
   )
@@ -81,7 +81,7 @@ async function AdminContent({ searchParams }: Pick<PageProps<'/admin'>, 'searchP
             />
             <Link
               href="/admin/nuevo"
-              className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-neutral-800"
+              className="rounded-lg bg-brand-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-800"
             >
               Nuevo ticket
             </Link>
@@ -159,7 +159,9 @@ function Summary({ summary, directory }: { summary: TicketSummary; directory: Di
       </ul>
       {summary.lowConfidence > 0 && (
         <p className="text-sm text-amber-800">
-          {summary.lowConfidence} tickets con confianza baja: conviene revisar su categoría.
+          {summary.lowConfidence === 1
+            ? '1 ticket con confianza baja: conviene revisar su categoría.'
+            : `${summary.lowConfidence} tickets con confianza baja: conviene revisar su categoría.`}
         </p>
       )}
 
