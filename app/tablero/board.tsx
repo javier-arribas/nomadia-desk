@@ -17,7 +17,7 @@ import Link from 'next/link'
 import { useId, useOptimistic, useState, useTransition, type ReactNode } from 'react'
 
 import { changeStatus } from '@/app/tickets/actions'
-import { CategoryBadge, ConfidenceBadge } from '@/components/badges'
+import { CATEGORY_TONES, CategoryBadge, ConfidenceBadge, STATUS_DOT } from '@/components/badges'
 import {
   formatDate,
   isStatus,
@@ -137,7 +137,7 @@ export function Board({
           },
         }}
       >
-        <div className="grid auto-cols-[minmax(16rem,1fr)] grid-flow-col gap-4 overflow-x-auto pb-2 lg:grid-flow-row lg:grid-cols-4">
+        <div className="grid auto-cols-[85%] grid-flow-col gap-4 overflow-x-auto pb-4 sm:auto-cols-[minmax(17rem,1fr)] lg:grid-flow-row lg:grid-cols-4">
           {STATUSES.map((status) => {
             const column = optimisticTickets.filter((ticket) => ticket.status === status)
             return (
@@ -156,23 +156,18 @@ export function Board({
         </div>
         <DragOverlay>
           {activeTicket && (
-            <Card
-              ticket={activeTicket}
-              categoryName={categoryNames[activeTicket.category_id ?? '']}
-              dragging
-            />
+            <div className="[filter:drop-shadow(0_24px_32px_rgb(16_42_56/0.3))]">
+              <Card
+                ticket={activeTicket}
+                categoryName={categoryNames[activeTicket.category_id ?? '']}
+                dragging
+              />
+            </div>
           )}
         </DragOverlay>
       </DndContext>
     </div>
   )
-}
-
-const STATUS_DOT: Record<TicketStatus, string> = {
-  nuevo: 'bg-blue-500',
-  en_curso: 'bg-amber-500',
-  esperando_cliente: 'bg-neutral-400',
-  resuelto: 'bg-green-500',
 }
 
 function Column({
@@ -191,24 +186,30 @@ function Column({
     <section
       ref={setNodeRef}
       aria-labelledby={headingId}
-      className={`flex min-h-64 flex-col rounded-lg border p-3 transition-colors ${
-        isOver ? 'border-brand-500 bg-brand-50' : 'border-neutral-200 bg-neutral-100/70'
+      className={`flex min-h-[28rem] flex-col rounded-3xl p-3 glass transition ${
+        isOver ? 'ring-brand-400/70 bg-white/75 ring-2' : ''
       }`}
     >
-      <h2 id={headingId} className="mb-3 flex items-center justify-between text-sm font-semibold">
+      <h2
+        id={headingId}
+        className="mb-3 flex items-center justify-between px-1.5 pt-1 text-sm font-semibold"
+      >
         <span className="flex items-center gap-2">
           <span className={`size-2 rounded-full ${STATUS_DOT[status]}`} aria-hidden />
           {STATUS_LABELS[status]}
         </span>
-        <span className="rounded-full bg-white px-2 text-xs font-medium text-neutral-500 tabular-nums ring-1 ring-neutral-200">
+        <span className="rounded-full bg-brand-900/[0.06] px-2 py-0.5 font-mono text-xs text-brand-900/60 tabular-nums">
           {count}
         </span>
       </h2>
-      <ul className="flex flex-1 flex-col gap-2">
+      <ul className="flex flex-1 flex-col gap-3">
         {children}
         {count === 0 && (
-          <li className="rounded-md border border-dashed border-neutral-300 p-4 text-center text-xs text-neutral-400">
-            Sin tickets
+          <li className="flex min-h-32 flex-1 flex-col items-center justify-start gap-1 rounded-2xl border border-dashed border-brand-900/15 px-6 pt-10 pb-6 text-center text-xs text-brand-900/45">
+            <span aria-hidden className="text-lg">
+              ✈
+            </span>
+            Pista libre
           </li>
         )}
       </ul>
@@ -228,12 +229,26 @@ function DraggableCard({
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: ticket.id })
 
   return (
-    <li ref={setNodeRef} {...attributes} {...listeners} className="touch-none outline-none">
+    <li
+      ref={setNodeRef}
+      {...attributes}
+      {...listeners}
+      // La sombra va aquí con drop-shadow: respeta las muescas recortadas de la tarjeta.
+      className="touch-none rounded-2xl [filter:drop-shadow(0_1px_1px_rgb(16_42_56/0.08))_drop-shadow(0_8px_16px_rgb(16_42_56/0.1))] outline-none"
+    >
       <Card ticket={ticket} categoryName={categoryName} faded={isDragging} onMove={onMove} />
     </li>
   )
 }
 
+/** Altura del talón de la tarjeta: ahí van las muescas y la línea troquelada. */
+const STUB_HEIGHT = '2.75rem'
+
+/**
+ * Tarjeta de embarque: el cuerpo con el código, el asunto y el remitente, y un
+ * talón separado por una línea troquelada con dos muescas recortadas (máscara
+ * CSS: se ve lo que hay detrás, no un círculo pintado).
+ */
 function Card({
   ticket,
   categoryName,
@@ -247,53 +262,79 @@ function Card({
   dragging?: boolean
   onMove?: (ticketId: string, status: TicketStatus) => void
 }) {
+  const tone = CATEGORY_TONES[ticket.category_id ?? '']
+  const notch = `calc(100% - ${STUB_HEIGHT})`
+
   return (
     <article
-      className={`cursor-grab space-y-2 rounded-md border bg-white p-3 text-sm shadow-sm ${
-        dragging ? 'rotate-1 cursor-grabbing border-neutral-400 shadow-lg' : 'border-neutral-200'
-      } ${faded ? 'opacity-40' : ''}`}
+      style={{
+        maskImage: `radial-gradient(circle 7px at 0 ${notch}, transparent 96%, black), radial-gradient(circle 7px at 100% ${notch}, transparent 96%, black)`,
+        maskSize: '51% 100%',
+        maskPosition: 'left, right',
+        maskRepeat: 'no-repeat',
+      }}
+      className={`relative cursor-grab bg-gradient-to-b from-white to-white/90 text-sm transition ${
+        dragging ? 'rotate-[1.5deg] cursor-grabbing' : 'hover:-translate-y-0.5'
+      } ${faded ? 'opacity-35' : ''} rounded-2xl`}
     >
-      <Link
-        href={`/tickets/${ticket.number}`}
-        // Enter sobre el enlace abre el ticket; no debe empezar un arrastre.
-        onKeyDown={(event) => event.stopPropagation()}
-        className="block font-medium hover:underline"
-      >
-        <span className="mr-1 text-neutral-400 tabular-nums">#{ticket.number}</span>
-        {ticket.subject}
-      </Link>
-      <p className="text-xs text-neutral-500">
-        {ticket.from_name} · {formatDate(ticket.received_at)}
-      </p>
-      <div className="flex flex-wrap items-center gap-2">
-        <CategoryBadge
-          categoryId={ticket.category_id}
-          name={categoryName}
-          state={ticket.classification_state}
-        />
-        <ConfidenceBadge confidence={ticket.confidence} />
+      <span
+        aria-hidden
+        className={`absolute inset-x-4 top-0 h-[3px] rounded-b-full bg-gradient-to-r ${tone?.bar ?? 'from-red-400 to-red-500'}`}
+      />
+      <div className="space-y-1.5 px-4 pt-3.5 pb-3">
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-mono text-[0.7rem] tracking-[0.12em] text-brand-900/50">
+            NMD · {String(ticket.number).padStart(3, '0')}
+          </span>
+          <ConfidenceBadge confidence={ticket.confidence} showLabel={false} />
+        </div>
+        <Link
+          href={`/tickets/${ticket.number}`}
+          // Enter sobre el enlace abre el ticket; no debe empezar un arrastre.
+          onKeyDown={(event) => event.stopPropagation()}
+          className="line-clamp-2 block leading-snug font-medium text-brand-950 hover:text-brand-700"
+        >
+          {ticket.subject}
+        </Link>
+        <p className="truncate text-xs text-brand-900/55">
+          {ticket.from_name} · <span className="font-mono">{formatDate(ticket.received_at)}</span>
+        </p>
       </div>
-      {onMove && (
-        <label className="flex items-center gap-2 text-xs text-neutral-500">
-          Mover a
-          <select
-            value={ticket.status}
-            onChange={(event) => {
-              if (isStatus(event.target.value)) onMove(ticket.id, event.target.value)
-            }}
-            // Las teclas y clics del selector no deben empezar un arrastre.
-            onKeyDown={(event) => event.stopPropagation()}
-            onPointerDown={(event) => event.stopPropagation()}
-            className="rounded border border-neutral-300 bg-white px-1 py-0.5 text-xs text-neutral-800"
-          >
-            {STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {STATUS_LABELS[status]}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
+
+      <div
+        style={{ height: STUB_HEIGHT }}
+        className="flex items-center justify-between gap-2 border-t-2 border-dashed border-brand-900/10 px-4"
+      >
+        <div className="flex min-w-0">
+          <CategoryBadge
+            categoryId={ticket.category_id}
+            name={categoryName}
+            state={ticket.classification_state}
+          />
+        </div>
+        {onMove && (
+          <label className="flex shrink-0 items-center text-xs text-brand-900/50">
+            <span className="sr-only">Mover a</span>
+            <select
+              value={ticket.status}
+              onChange={(event) => {
+                if (isStatus(event.target.value)) onMove(ticket.id, event.target.value)
+              }}
+              // Las teclas y clics del selector no deben empezar un arrastre.
+              onKeyDown={(event) => event.stopPropagation()}
+              onPointerDown={(event) => event.stopPropagation()}
+              title="Mover a otra columna"
+              className="max-w-28 cursor-pointer rounded-lg border-0 bg-brand-900/[0.05] py-1 pr-6 pl-2 text-xs text-brand-900/80 transition hover:bg-brand-900/10"
+            >
+              {STATUSES.map((status) => (
+                <option key={status} value={status}>
+                  {STATUS_LABELS[status]}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+      </div>
     </article>
   )
 }

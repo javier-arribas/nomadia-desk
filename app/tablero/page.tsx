@@ -26,16 +26,27 @@ async function BoardContent() {
     .filter((category) => category.ownerId === user.id)
     .map((category) => category.name)
   const categoryNames = Object.fromEntries(directory.categories.map((c) => [c.id, c.name]))
+  const pending = tickets.filter((ticket) => ticket.status !== 'resuelto').length
 
   return (
     <>
       <AppHeader user={user} />
-      <main className="mx-auto w-full max-w-7xl flex-1 space-y-2 p-6">
-        <h1 className="text-xl font-semibold">Mi tablero</h1>
-        <p className="text-sm text-neutral-500">
-          {myAreas.length > 0 ? `${myAreas.join(', ')} · ` : ''}
-          {tickets.length} tickets. Arrastra una tarjeta a otra columna para cambiar su estado.
-        </p>
+      <main className="mx-auto w-full max-w-7xl flex-1 space-y-4 px-4 py-8 sm:px-6">
+        <div className="animate-rise space-y-2">
+          <p className="font-mono text-xs tracking-[0.2em] text-brand-700 uppercase">
+            Mi tablero{myAreas.length > 0 ? ` · ${myAreas.join(', ')}` : ''}
+          </p>
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+            Hola, {user.fullName.split(' ')[0]}.{' '}
+            <span className="text-brand-900/45">
+              {pending === 1 ? 'Tienes 1 ticket abierto.' : `Tienes ${pending} tickets abiertos.`}
+            </span>
+          </h1>
+          <p className="text-brand-900/65">
+            Arrastra cada tarjeta a su columna, o usa el selector de la tarjeta. Los cambios se
+            guardan al momento.
+          </p>
+        </div>
         <Board tickets={tickets} categoryNames={categoryNames} />
       </main>
     </>

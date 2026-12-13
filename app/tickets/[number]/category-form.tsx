@@ -2,6 +2,8 @@
 
 import { useActionState } from 'react'
 
+import { buttonSecondary, selectClass } from '@/components/ui'
+
 import { changeCategory } from '@/app/admin/actions'
 
 /** Corrección manual de la categoría (solo administración). */
@@ -18,7 +20,10 @@ export function CategoryForm({
 
   return (
     <form action={action} className="space-y-2">
-      <label htmlFor="categoryId" className="text-xs font-medium text-neutral-600">
+      <label
+        htmlFor="categoryId"
+        className="text-xs font-semibold tracking-wide text-brand-900/60 uppercase"
+      >
         Corregir categoría
       </label>
       <div className="flex gap-2">
@@ -27,7 +32,7 @@ export function CategoryForm({
           name="categoryId"
           defaultValue={currentCategoryId ?? ''}
           required
-          className="flex-1 rounded-lg border border-neutral-300 bg-white px-2 py-1.5 text-sm"
+          className={`${selectClass} min-w-0 flex-1`}
         >
           <option value="" disabled>
             Elige una categoría
@@ -38,17 +43,13 @@ export function CategoryForm({
             </option>
           ))}
         </select>
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-neutral-50 disabled:opacity-60"
-        >
+        <button type="submit" disabled={pending} className={buttonSecondary}>
           {pending ? 'Guardando…' : 'Guardar'}
         </button>
       </div>
       <p
         role="status"
-        className={`text-xs ${state?.ok === false ? 'text-red-700' : 'text-neutral-500'}`}
+        className={`text-xs ${state?.ok === false ? 'text-red-700' : 'text-brand-900/55'}`}
       >
         {state?.message}
       </p>

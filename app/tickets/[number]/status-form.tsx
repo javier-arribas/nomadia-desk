@@ -2,6 +2,8 @@
 
 import { useActionState } from 'react'
 
+import { buttonSecondary, selectClass } from '@/components/ui'
+
 import { changeStatusFromForm } from '@/app/tickets/actions'
 import { STATUS_LABELS, STATUSES, type TicketStatus } from '@/lib/labels'
 
@@ -14,7 +16,10 @@ export function StatusForm({ ticketId, status }: { ticketId: string; status: Tic
 
   return (
     <form action={action} className="space-y-2">
-      <label htmlFor="status" className="text-xs font-medium text-neutral-600">
+      <label
+        htmlFor="status"
+        className="text-xs font-semibold tracking-wide text-brand-900/60 uppercase"
+      >
         Estado
       </label>
       <div className="flex gap-2">
@@ -24,7 +29,7 @@ export function StatusForm({ ticketId, status }: { ticketId: string; status: Tic
           id="status"
           name="status"
           defaultValue={status}
-          className="flex-1 rounded-lg border border-neutral-300 bg-white px-2 py-1.5 text-sm"
+          className={`${selectClass} min-w-0 flex-1`}
         >
           {STATUSES.map((value) => (
             <option key={value} value={value}>
@@ -32,17 +37,13 @@ export function StatusForm({ ticketId, status }: { ticketId: string; status: Tic
             </option>
           ))}
         </select>
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-neutral-50 disabled:opacity-60"
-        >
+        <button type="submit" disabled={pending} className={buttonSecondary}>
           {pending ? 'Guardando…' : 'Guardar'}
         </button>
       </div>
       <p
         role="status"
-        className={`text-xs ${state?.ok === false ? 'text-red-700' : 'text-neutral-500'}`}
+        className={`text-xs ${state?.ok === false ? 'text-red-700' : 'text-brand-900/55'}`}
       >
         {state?.message}
       </p>
